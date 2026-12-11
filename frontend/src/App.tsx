@@ -137,7 +137,7 @@ export default function App() {
       </a>
 
       <header className="sticky top-0 z-30 border-b border-[#D5CFC2] bg-[#F5F2EB]/95 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2.5 sm:py-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="flex items-baseline gap-3">
             <span className="font-display text-2xl sm:text-3xl tracking-tight text-[#121210]">
               Marquee
@@ -147,11 +147,14 @@ export default function App() {
             </span>
           </div>
 
-          <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
+          <nav
+            aria-label="Primary"
+            className="order-3 sm:order-none w-full sm:w-auto border-t sm:border-t-0 border-[#E6E1D6] pt-1.5 sm:pt-0 flex items-center justify-around sm:justify-start gap-1 sm:gap-2"
+          >
             <button
               type="button"
               onClick={() => setTab('events')}
-              className={`px-3 py-2 text-xs sm:text-sm font-medium border-b-2 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-[#121210] ${
+              className={`px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium border-b-2 transition cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#121210] ${
                 tab === 'events'
                   ? 'border-[#D6381D] text-[#121210]'
                   : 'border-transparent text-[#57534A] hover:text-[#121210]'
@@ -162,7 +165,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setTab('bookings')}
-              className={`px-3 py-2 text-xs sm:text-sm font-medium border-b-2 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-[#121210] ${
+              className={`px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium border-b-2 transition cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#121210] ${
                 tab === 'bookings'
                   ? 'border-[#D6381D] text-[#121210]'
                   : 'border-transparent text-[#57534A] hover:text-[#121210]'
@@ -174,7 +177,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setTab('admin')}
-                className={`px-3 py-2 text-xs sm:text-sm font-medium border-b-2 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-[#121210] ${
+                className={`px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium border-b-2 transition cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#121210] ${
                   tab === 'admin'
                     ? 'border-[#D6381D] text-[#121210]'
                     : 'border-transparent text-[#57534A] hover:text-[#121210]'

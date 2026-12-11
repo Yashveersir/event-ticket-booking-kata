@@ -287,7 +287,7 @@ export function AdminView({ token, events, onRefresh, onNotify }: AdminViewProps
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
                 <div className="flex items-center border border-[#D5CFC2] bg-[#F5F2EB]/60">
                   <input
                     type="number"
