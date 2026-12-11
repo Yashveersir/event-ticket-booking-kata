@@ -4,9 +4,12 @@ import type Database from 'better-sqlite3';
 import { initializeDatabase } from './db/database.js';
 import { errorHandler } from './errors.js';
 import { authenticate } from './middleware/authMiddleware.js';
+import { SqliteEventRepository } from './repositories/eventRepository.js';
 import { SqliteUserRepository } from './repositories/userRepository.js';
 import { createAuthRouter } from './routes/authRoutes.js';
+import { createEventRouter } from './routes/eventRoutes.js';
 import { AuthService } from './services/authService.js';
+import { EventService } from './services/eventService.js';
 
 export interface AppConfig {
   dbPath: string;
@@ -22,7 +25,9 @@ export interface CreatedApp {
 export function createApp(config: AppConfig): CreatedApp {
   const db = initializeDatabase(config.dbPath);
   const userRepo = new SqliteUserRepository(db);
+  const eventRepo = new SqliteEventRepository(db);
   const authService = new AuthService(userRepo, config.jwtSecret);
+  const eventService = new EventService(eventRepo);
   const requireAuth = authenticate(authService);
 
   const app = express();
@@ -34,11 +39,7 @@ export function createApp(config: AppConfig): CreatedApp {
   });
 
   app.use('/api/auth', createAuthRouter(authService));
-
-  // Protected stub route verified by auth middleware tests until events router is wired.
-  app.get('/api/events', requireAuth, (_req, res) => {
-    res.json({ events: [] });
-  });
+  app.use('/api/events', requireAuth, createEventRouter(eventService));
 
   app.use(errorHandler);
 
