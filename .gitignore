@@ -4,6 +4,7 @@ coverage/
 *.db
 *.db-wal
 *.db-shm
+*.tsbuildinfo
 .env
 *.bundle
 .DS_Store
