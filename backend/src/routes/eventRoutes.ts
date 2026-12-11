@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { AppError } from '../errors.js';
-import { requireAdmin } from '../middleware/authMiddleware.js';
+import { requireAdmin, type AuthenticatedRequest } from '../middleware/authMiddleware.js';
+import type { BookingService } from '../services/bookingService.js';
 import type { EventService } from '../services/eventService.js';
 
 const isoDateString = z.string().refine((v) => !Number.isNaN(Date.parse(v)), {
@@ -34,6 +35,14 @@ const searchQuerySchema = z.object({
   includePast: z.enum(['true', 'false']).optional()
 });
 
+const bookSchema = z.object({
+  tickets: z.number()
+});
+
+const addSeatsSchema = z.object({
+  seats: z.number()
+});
+
 export function parsePositiveId(rawId: string): number {
   const id = Number(rawId);
   if (!Number.isInteger(id) || id <= 0) {
@@ -42,7 +51,10 @@ export function parsePositiveId(rawId: string): number {
   return id;
 }
 
-export function createEventRouter(eventService: EventService): Router {
+export function createEventRouter(
+  eventService: EventService,
+  bookingService: BookingService
+): Router {
   const router = Router();
 
   router.get('/', (_req, res) => {
@@ -96,6 +108,28 @@ export function createEventRouter(eventService: EventService): Router {
       const id = parsePositiveId(String(req.params.id));
       eventService.deleteEvent(id);
       res.json({ message: 'Event deleted' });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:id/book', (req: AuthenticatedRequest, res, next) => {
+    try {
+      const eventId = parsePositiveId(String(req.params.id));
+      const { tickets } = bookSchema.parse(req.body);
+      const booking = bookingService.bookTickets(req.user!.userId, eventId, tickets);
+      res.status(201).json({ booking });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:id/add-seats', requireAdmin, (req, res, next) => {
+    try {
+      const eventId = parsePositiveId(String(req.params.id));
+      const { seats } = addSeatsSchema.parse(req.body);
+      const event = eventService.addSeats(eventId, seats);
+      res.json({ event });
     } catch (err) {
       next(err);
     }
