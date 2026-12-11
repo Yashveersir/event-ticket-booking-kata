@@ -13,7 +13,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 const pastDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
 
-describe('StagePass Frontend SPA', () => {
+describe('Marquee Box Office SPA', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
@@ -252,5 +252,15 @@ describe('StagePass Frontend SPA', () => {
     await waitFor(() => {
       expect(screen.getByText('Frontend Expo')).toBeInTheDocument();
     });
+  });
+
+  it('recovers gracefully from corrupted localStorage user JSON without crashing', () => {
+    localStorage.setItem('stagepass_token', 'stale-token');
+    localStorage.setItem('stagepass_user', '{corrupted-json');
+
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: /sign in/i })).toBeInTheDocument();
+    expect(localStorage.getItem('stagepass_user')).toBeNull();
   });
 });

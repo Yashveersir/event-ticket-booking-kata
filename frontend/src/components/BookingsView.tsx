@@ -27,78 +27,116 @@ export function BookingsView({
     }
   }
 
-  if (loading) {
-    return <div className="text-center py-12 text-slate-400">Loading your bookings...</div>;
-  }
-
-  if (bookings.length === 0) {
-    return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-10 text-center text-slate-400">
-        You have not booked any tickets yet.
-      </div>
-    );
-  }
-
-  const now = Date.now();
-
   return (
-    <div className="space-y-4">
-      {bookings.map((b) => {
-        const canCancel =
-          b.status === 'confirmed' && new Date(b.eventDateTime).getTime() > now;
+    <div className="space-y-6">
+      <div className="border-b border-[#D5CFC2] pb-6 flex items-end justify-between">
+        <div className="space-y-1">
+          <p className="font-mono-tabular text-xs uppercase tracking-widest text-[#D6381D]">
+            Ticket Wallet
+          </p>
+          <h1 className="font-display text-4xl sm:text-5xl tracking-tight text-[#121210]">
+            My Bookings
+          </h1>
+        </div>
+        <span className="font-mono-tabular text-xs text-[#57534A]">
+          {bookings.length} record{bookings.length === 1 ? '' : 's'}
+        </span>
+      </div>
 
-        return (
-          <div
-            key={b.id}
-            className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-          >
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="text-xs font-mono text-slate-400">{b.eventCode}</span>
-                <span
-                  className={`text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full ${
-                    b.status === 'confirmed'
-                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/20'
-                      : 'bg-rose-500/15 text-rose-300 border border-rose-400/20'
-                  }`}
-                >
-                  {b.status}
-                </span>
-              </div>
-              <h3 className="text-lg font-bold text-white">{b.eventName}</h3>
-              <div className="flex flex-wrap gap-4 text-xs text-slate-300">
-                <span className="flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5 text-amber-400" />
-                  {b.venue}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Calendar className="h-3.5 w-3.5 text-amber-400" />
-                  {new Date(b.eventDateTime).toLocaleString()}
-                </span>
-              </div>
-            </div>
+      {loading ? (
+        <div className="py-16 text-center font-mono-tabular text-xs uppercase tracking-widest text-[#57534A]">
+          Loading your tickets...
+        </div>
+      ) : bookings.length === 0 ? (
+        <div className="border border-[#D5CFC2] bg-[#FFFDF9] p-12 text-center space-y-2">
+          <p className="font-display text-2xl text-[#121210]">No reservations yet</p>
+          <p className="text-sm text-[#57534A]">
+            Select an upcoming event to reserve your seats.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {bookings.map((b) => {
+            const now = Date.now();
+            const canCancel =
+              b.status === 'confirmed' && new Date(b.eventDateTime).getTime() > now;
+            const refCode = `BK-${String(b.id).padStart(4, '0')}`;
 
-            <div className="flex items-center gap-4 sm:text-right">
-              <div>
-                <p className="text-sm text-slate-300">
-                  {b.tickets} ticket{b.tickets > 1 ? 's' : ''}
-                </p>
-                <p className="text-lg font-bold text-amber-400">₹{b.totalPrice.toLocaleString()}</p>
-              </div>
+            return (
+              <article
+                key={b.id}
+                className="border border-[#D5CFC2] bg-[#FFFDF9] grid grid-cols-1 md:grid-cols-12"
+              >
+                <div className="md:col-span-8 p-5 sm:p-6 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono-tabular text-xs text-[#57534A]">
+                        #{refCode}
+                      </span>
+                      <span className="font-mono-tabular text-xs text-[#57534A]">
+                        · {b.eventCode}
+                      </span>
+                    </div>
+                    <span
+                      className={`font-mono-tabular text-[11px] font-semibold uppercase tracking-widest px-2.5 py-0.5 border ${
+                        b.status === 'confirmed'
+                          ? 'border-[#157A4A] text-[#157A4A] bg-[#F1F9F4]'
+                          : 'border-[#9E2A2B] text-[#9E2A2B] bg-[#FDF2F2]'
+                      }`}
+                    >
+                      {b.status}
+                    </span>
+                  </div>
 
-              {canCancel && (
-                <button
-                  type="button"
-                  onClick={() => handleCancel(b.id)}
-                  className="rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 px-4 py-2 text-xs font-semibold text-rose-200 transition cursor-pointer"
-                >
-                  Cancel Booking
-                </button>
-              )}
-            </div>
-          </div>
-        );
-      })}
+                  <h2 className="font-display text-3xl text-[#121210]">{b.eventName}</h2>
+
+                  <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#57534A]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-[#D6381D]" aria-hidden="true" />
+                      {b.venue}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-mono-tabular">
+                      <Calendar className="h-3.5 w-3.5 text-[#D6381D]" aria-hidden="true" />
+                      {new Date(b.eventDateTime).toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="md:col-span-4 ticket-stub-divider border-t md:border-t-0 border-dashed border-[#D5CFC2] p-5 sm:p-6 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-4 bg-[#FAF7F1]">
+                  <div className="flex md:items-baseline md:justify-between gap-4">
+                    <div>
+                      <span className="block font-mono-tabular text-[10px] uppercase tracking-widest text-[#57534A]">
+                        Quantity
+                      </span>
+                      <span className="font-mono-tabular text-sm font-medium text-[#121210]">
+                        {b.tickets} ticket{b.tickets > 1 ? 's' : ''}
+                      </span>
+                    </div>
+                    <div className="md:text-right">
+                      <span className="block font-mono-tabular text-[10px] uppercase tracking-widest text-[#57534A]">
+                        Total Paid
+                      </span>
+                      <span className="font-mono-tabular text-xl font-semibold text-[#121210]">
+                        ₹{b.totalPrice.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+
+                  {canCancel && (
+                    <button
+                      type="button"
+                      onClick={() => handleCancel(b.id)}
+                      className="min-h-[40px] border border-[#9E2A2B] bg-transparent hover:bg-[#9E2A2B] hover:text-[#FFFDF9] text-[#9E2A2B] px-4 py-2 text-xs font-mono-tabular uppercase tracking-wider font-semibold transition cursor-pointer"
+                    >
+                      Cancel Booking
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

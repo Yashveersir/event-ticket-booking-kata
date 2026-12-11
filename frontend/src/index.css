@@ -1,1 +1,79 @@
 @import "tailwindcss";
+
+:root {
+  --paper: #f5f2eb;
+  --paper-elev: #fffdf9;
+  --ink: #121210;
+  --ink-muted: #57534a;
+  --rule: #d5cfc2;
+  --accent: #d6381d;
+  --accent-hover: #b82c15;
+  --ok: #157a4a;
+  --sold: #9e2a2b;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+.font-display {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .ticket-stub-divider {
+    position: relative;
+    border-left: 1px dashed var(--rule);
+  }
+  .ticket-stub-divider::before,
+  .ticket-stub-divider::after {
+    content: '';
+    position: absolute;
+    left: -9px;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background-color: var(--paper);
+    border: 1px solid var(--rule);
+  }
+  .ticket-stub-divider::before {
+    top: -9px;
+  }
+  .ticket-stub-divider::after {
+    bottom: -9px;
+  }
+}
+
+@keyframes drawerSlide {
+  from {
+    transform: translateX(100%);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-drawer {
+  animation: drawerSlide 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drawer {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
