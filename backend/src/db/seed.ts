@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
+import type Database from 'better-sqlite3';
 import { initializeDatabase } from './database.js';
 import { SqliteEventRepository } from '../repositories/eventRepository.js';
 import { SqliteUserRepository } from '../repositories/userRepository.js';
@@ -15,8 +16,7 @@ function addDaysIso(days: number, hour = 19): string {
   return date.toISOString();
 }
 
-export function seedDatabase(dbPath = DB_PATH): void {
-  const db = initializeDatabase(dbPath);
+export function seedDatabaseOnConnection(db: Database.Database): void {
   const users = new SqliteUserRepository(db);
   const events = new SqliteEventRepository(db);
 
@@ -92,7 +92,20 @@ export function seedDatabase(dbPath = DB_PATH): void {
       events.create(evt);
     }
   }
+}
 
+export function seedIfEmpty(db: Database.Database): boolean {
+  const row = db.prepare('SELECT COUNT(*) AS count FROM users').get() as { count: number };
+  if (row.count > 0) {
+    return false;
+  }
+  seedDatabaseOnConnection(db);
+  return true;
+}
+
+export function seedDatabase(dbPath = DB_PATH): void {
+  const db = initializeDatabase(dbPath);
+  seedDatabaseOnConnection(db);
   db.close();
 }
 

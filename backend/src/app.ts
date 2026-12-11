@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import type Database from 'better-sqlite3';
@@ -17,6 +19,7 @@ import { EventService } from './services/eventService.js';
 export interface AppConfig {
   dbPath: string;
   jwtSecret: string;
+  staticDir?: string;
 }
 
 export interface CreatedApp {
@@ -51,6 +54,16 @@ export function createApp(config: AppConfig): CreatedApp {
   app.use('/api', (_req, _res, next) => {
     next(new AppError(404, 'API endpoint not found'));
   });
+
+  if (config.staticDir) {
+    const indexHtml = path.join(config.staticDir, 'index.html');
+    if (fs.existsSync(indexHtml)) {
+      app.use(express.static(config.staticDir));
+      app.get('*', (_req, res) => {
+        res.sendFile(indexHtml);
+      });
+    }
+  }
 
   app.use(errorHandler);
 

@@ -52,7 +52,10 @@ npm run dev:frontend
 npm test
 npm --prefix backend run test:coverage
 npm run build
+npm start   # serves API + built frontend together on http://localhost:4000
 ```
+
+A `render.yaml` blueprint is included at the repository root for single-service deployment on Render (`npm run install:all && npm run build` then `npm start`, with automatic demo seeding when the SQLite `users` table is empty).
 
 ## API routes
 
@@ -70,7 +73,7 @@ npm run build
 
 ## Test report
 
-Full test output and coverage metrics are recorded in [docs/test-report.md](docs/test-report.md). All 26 backend integration tests (95.04% statement/line coverage, 100% function coverage) and 5 frontend component tests pass, and both TypeScript and Vite production builds succeed.
+Full test output and coverage metrics are recorded in [docs/test-report.md](docs/test-report.md). All 28 backend integration tests (95.24% statement/line coverage, 100% function coverage) and 5 frontend component tests pass, and both TypeScript and Vite production builds succeed.
 
 ## Screenshots
 
