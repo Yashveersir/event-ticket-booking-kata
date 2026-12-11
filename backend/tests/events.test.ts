@@ -229,6 +229,14 @@ describe('Events API (/api/events)', () => {
         .set('Authorization', `Bearer ${userToken}`);
       expect(byDateRange.body.events.map((e: { eventCode: string }) => e.eventCode)).toEqual(['SPT-1']);
     });
+
+    it('treats SQL LIKE wildcards (% and _) as literal characters in name/venue search', async () => {
+      const literalWildcard = await request(app)
+        .get('/api/events/search?name=%25')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(literalWildcard.status).toBe(200);
+      expect(literalWildcard.body.events).toHaveLength(0);
+    });
   });
 
   describe('PUT /api/events/:id & DELETE /api/events/:id', () => {

@@ -36,7 +36,9 @@ export function EventsView({
   const [ticketsInput, setTicketsInput] = useState<string>('1');
   const [bookingBusy, setBookingBusy] = useState(false);
 
-  const ticketsCount = Math.max(1, Number.parseInt(ticketsInput, 10) || 1);
+  const parsedTickets = Number(ticketsInput);
+  const ticketsCount =
+    Number.isInteger(parsedTickets) && parsedTickets >= 1 ? parsedTickets : 1;
 
   useEffect(() => {
     if (!selectedEvent) return;
@@ -62,11 +64,15 @@ export function EventsView({
   async function handleConfirmBooking(e: FormEvent) {
     e.preventDefault();
     if (!selectedEvent) return;
+    if (!Number.isInteger(parsedTickets) || parsedTickets < 1) {
+      onNotify('Enter a whole number of tickets (at least 1).', true);
+      return;
+    }
     setBookingBusy(true);
     try {
-      await api.bookTickets(token, selectedEvent.id, ticketsCount);
+      await api.bookTickets(token, selectedEvent.id, parsedTickets);
       onNotify(
-        `Booking confirmed for ${selectedEvent.name} (${ticketsCount} ticket${ticketsCount > 1 ? 's' : ''})`
+        `Booking confirmed for ${selectedEvent.name} (${parsedTickets} ticket${parsedTickets > 1 ? 's' : ''})`
       );
       setSelectedEvent(null);
       setTicketsInput('1');

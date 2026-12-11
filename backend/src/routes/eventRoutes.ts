@@ -24,14 +24,19 @@ const updateEventSchema = createEventSchema.partial().refine(
   { message: 'At least one field must be provided for update' }
 );
 
+const optionalNonNegativeNumber = z.preprocess(
+  (v) => (v === '' || v === undefined ? undefined : v),
+  z.coerce.number().min(0).optional()
+);
+
 const searchQuerySchema = z.object({
   name: z.string().trim().min(1).optional(),
   venue: z.string().trim().min(1).optional(),
   category: z.string().trim().min(1).optional(),
   startDate: isoDateString.optional(),
   endDate: isoDateString.optional(),
-  minPrice: z.coerce.number().min(0).optional(),
-  maxPrice: z.coerce.number().min(0).optional(),
+  minPrice: optionalNonNegativeNumber,
+  maxPrice: optionalNonNegativeNumber,
   includePast: z.enum(['true', 'false']).optional()
 });
 

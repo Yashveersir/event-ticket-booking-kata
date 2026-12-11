@@ -46,6 +46,10 @@ export function AdminView({ token, events, onRefresh, onNotify }: AdminViewProps
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!form.dateTime || Number.isNaN(Date.parse(form.dateTime))) {
+      onNotify('Please select a valid date and time.', true);
+      return;
+    }
     try {
       const payload: EventPayload = {
         eventCode: form.eventCode,

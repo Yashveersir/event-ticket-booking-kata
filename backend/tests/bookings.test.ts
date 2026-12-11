@@ -133,6 +133,29 @@ describe('Bookings API (/api/events/:id/book, /add-seats, /api/bookings)', () =>
       expect(res.status).toBe(400);
       expect(res.body.error).toMatch(/past|started/i);
     });
+
+    it('prevents overselling when concurrent requests race for remaining seats', async () => {
+      const event = await seedEvent({ eventCode: 'RACE-1', seatsAvailable: 6 });
+
+      const [r1, r2] = await Promise.all([
+        request(app)
+          .post(`/api/events/${event.id}/book`)
+          .set('Authorization', `Bearer ${userToken}`)
+          .send({ tickets: 4 }),
+        request(app)
+          .post(`/api/events/${event.id}/book`)
+          .set('Authorization', `Bearer ${otherUserToken}`)
+          .send({ tickets: 4 })
+      ]);
+
+      const statuses = [r1.status, r2.status].sort();
+      expect(statuses).toEqual([201, 400]);
+
+      const listRes = await request(app)
+        .get('/api/events')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(listRes.body.events[0].seatsAvailable).toBe(2);
+    });
   });
 
   describe('POST /api/events/:id/add-seats', () => {

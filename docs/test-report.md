@@ -1,27 +1,27 @@
 # Test and verification report
 
 Date: 2026-12-11
-Verdict: PASS (28/28 automated tests passing, 0 skipped; TypeScript and Vite builds clean)
+Verdict: PASS (30/30 automated tests passing, 0 skipped; TypeScript and Vite builds clean)
 
 ## Backend test suite and coverage
 
 Executed with `npm --prefix backend run test:coverage` against temporary file-backed SQLite databases in `os.tmpdir()`.
 
-Test files: 3 passed (23 tests total):
+Test files: 3 passed (25 tests total):
 - `tests/auth.test.ts` (10 passed): registration, role-escalation guard, duplicate email 409, invalid input 400, login JWT, wrong credentials 401, missing/invalid token 401, deleted-user token 401, malformed JSON 400.
-- `tests/events.test.ts` (7 passed): admin event creation, non-admin 403 guard, duplicate `eventCode` 409, upcoming-only chronological listing, search filters (name, venue, category, date range, price range), update with `eventCode` conflict check, delete event.
-- `tests/bookings.test.ts` (6 passed): transactional ticket booking and `totalPrice` snapshot, invalid and over-capacity ticket counts leaving seats unchanged, past-event rejection, admin `add-seats` and 403 guard, user-scoped `GET /api/bookings/me`, owner-only cancellation with seat restoration, double-cancel 409, and started-event cancellation rejection.
+- `tests/events.test.ts` (8 passed): admin event creation, non-admin 403 guard, duplicate `eventCode` 409, upcoming-only chronological listing, search filters (name, venue, category, date range, price range), literal LIKE wildcard escaping, update with `eventCode` conflict check, delete event.
+- `tests/bookings.test.ts` (7 passed): transactional ticket booking and `totalPrice` snapshot, invalid and over-capacity ticket counts leaving seats unchanged, past-event rejection, concurrent race protection without overselling, admin `add-seats` and 403 guard, user-scoped `GET /api/bookings/me`, owner-only cancellation with seat restoration, double-cancel 409, and started-event cancellation rejection.
 
 ```text
 File               | % Stmts | % Branch | % Funcs | % Lines
 -------------------|---------|----------|---------|--------
-All files          |   94.98 |    85.79 |     100 |   94.98
+All files          |   95.02 |    86.18 |     100 |   95.02
 src/app.ts         |   97.67 |      100 |     100 |   97.67
 src/errors.ts      |   85.71 |    68.75 |     100 |   85.71
 src/db/database.ts |     100 |      100 |     100 |   100
 src/middleware     |   83.33 |    83.33 |     100 |   83.33
-src/repositories   |   95.77 |    85.71 |     100 |   95.77
-src/routes         |   96.51 |    89.65 |     100 |   96.51
+src/repositories   |   95.81 |    86.15 |     100 |   95.81
+src/routes         |   96.59 |    90.62 |     100 |   96.59
 src/services       |   95.34 |    88.46 |     100 |   95.34
 ```
 

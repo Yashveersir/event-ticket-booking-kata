@@ -63,6 +63,10 @@ export function mapEventRow(row: EventRow): EventRecord {
   };
 }
 
+function escapeLike(value: string): string {
+  return value.toLowerCase().replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
 const EVENT_COLUMNS = `
   id, event_code, name, venue, category, date_time,
   ticket_price, seats_available, created_at, updated_at
@@ -125,12 +129,12 @@ export class SqliteEventRepository implements IEventRepository {
       params.push(nowIso);
     }
     if (filters.name) {
-      clauses.push('LOWER(name) LIKE ?');
-      params.push(`%${filters.name.toLowerCase()}%`);
+      clauses.push("LOWER(name) LIKE ? ESCAPE '\\'");
+      params.push(`%${escapeLike(filters.name)}%`);
     }
     if (filters.venue) {
-      clauses.push('LOWER(venue) LIKE ?');
-      params.push(`%${filters.venue.toLowerCase()}%`);
+      clauses.push("LOWER(venue) LIKE ? ESCAPE '\\'");
+      params.push(`%${escapeLike(filters.venue)}%`);
     }
     if (filters.category) {
       clauses.push('LOWER(category) = ?');

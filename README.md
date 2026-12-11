@@ -70,7 +70,7 @@ npm run build
 
 ## Test report
 
-Full test output and coverage metrics are recorded in [docs/test-report.md](docs/test-report.md). All 23 backend integration tests (94.98% statement/line coverage, 100% function coverage) and 5 frontend component tests pass, and both TypeScript and Vite production builds succeed.
+Full test output and coverage metrics are recorded in [docs/test-report.md](docs/test-report.md). All 25 backend integration tests (95.02% statement/line coverage, 100% function coverage) and 5 frontend component tests pass, and both TypeScript and Vite production builds succeed.
 
 ## Screenshots
 
