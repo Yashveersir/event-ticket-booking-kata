@@ -71,15 +71,27 @@ export class AuthService {
   }
 
   verifyToken(token: string): TokenPayload {
+    let decoded: TokenPayload;
     try {
-      const decoded = jwt.verify(token, this.jwtSecret) as TokenPayload;
-      if (!decoded || typeof decoded.userId !== 'number' || !decoded.role) {
-        throw new AppError(401, 'Invalid authentication token');
-      }
-      return decoded;
+      decoded = jwt.verify(token, this.jwtSecret) as TokenPayload;
     } catch {
       throw new AppError(401, 'Invalid or expired authentication token');
     }
+
+    if (!decoded || typeof decoded.userId !== 'number' || !decoded.role) {
+      throw new AppError(401, 'Invalid authentication token');
+    }
+
+    const user = this.users.findById(decoded.userId);
+    if (!user) {
+      throw new AppError(401, 'User account no longer exists');
+    }
+
+    return {
+      userId: user.id,
+      email: user.email,
+      role: user.role
+    };
   }
 
   private signToken(user: User): string {

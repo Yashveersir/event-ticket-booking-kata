@@ -96,5 +96,7 @@ export function seedDatabase(dbPath = DB_PATH): void {
   db.close();
 }
 
-seedDatabase();
-console.log('Seed completed cleanly.');
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'))) {
+  seedDatabase();
+  console.log('Seed completed cleanly.');
+}

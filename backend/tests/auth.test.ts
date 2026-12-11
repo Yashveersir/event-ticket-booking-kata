@@ -7,11 +7,13 @@ describe('Auth API (/api/auth)', () => {
   let dbCtx: TestDbContext;
   let closeAppDb: () => void;
   let app: ReturnType<typeof createApp>['app'];
+  let db: ReturnType<typeof createApp>['db'];
 
   beforeEach(() => {
     dbCtx = createTempDbPath('auth-test');
     const created = createApp({ dbPath: dbCtx.dbPath, jwtSecret: 'test-secret-key' });
     app = created.app;
+    db = created.db;
     closeAppDb = created.close;
   });
 
@@ -127,6 +129,27 @@ describe('Auth API (/api/auth)', () => {
         .get('/api/events')
         .set('Authorization', 'Bearer invalid.jwt.token');
       expect(res.status).toBe(401);
+    });
+
+    it('rejects a token whose user record no longer exists with 401', async () => {
+      const reg = await request(app)
+        .post('/api/auth/register')
+        .send({ name: 'Temp', email: 'temp@example.com', password: 'password123' });
+      db.prepare('DELETE FROM users WHERE id = ?').run(reg.body.user.id);
+
+      const res = await request(app)
+        .get('/api/events')
+        .set('Authorization', `Bearer ${reg.body.token}`);
+      expect(res.status).toBe(401);
+    });
+
+    it('returns 400 for malformed JSON payloads instead of 500', async () => {
+      const res = await request(app)
+        .post('/api/auth/login')
+        .set('Content-Type', 'application/json')
+        .send('{bad-json');
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/json/i);
     });
   });
 });

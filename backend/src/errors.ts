@@ -26,5 +26,13 @@ export function errorHandler(
     res.status(400).json({ error: details });
     return;
   }
+  if (err instanceof SyntaxError && 'status' in err && err.status === 400) {
+    res.status(400).json({ error: 'Invalid JSON request body' });
+    return;
+  }
+  if (typeof err === 'object' && err !== null && 'code' in err && err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+    res.status(409).json({ error: 'Resource already exists' });
+    return;
+  }
   res.status(500).json({ error: 'Internal server error' });
 }
