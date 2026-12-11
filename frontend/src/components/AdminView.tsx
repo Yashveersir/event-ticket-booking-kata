@@ -43,6 +43,7 @@ export function AdminView({ token, events, onRefresh, onNotify }: AdminViewProps
   const [form, setForm] = useState<AdminFormState>(INITIAL_FORM);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [seatInputs, setSeatInputs] = useState<Record<number, string>>({});
+  const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -50,6 +51,7 @@ export function AdminView({ token, events, onRefresh, onNotify }: AdminViewProps
       onNotify('Please select a valid date and time.', true);
       return;
     }
+    setSaving(true);
     try {
       const payload: EventPayload = {
         eventCode: form.eventCode,
@@ -73,6 +75,8 @@ export function AdminView({ token, events, onRefresh, onNotify }: AdminViewProps
       await onRefresh();
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Failed to save event', true);
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -263,9 +267,10 @@ export function AdminView({ token, events, onRefresh, onNotify }: AdminViewProps
 
           <button
             type="submit"
-            className="w-full min-h-[44px] bg-[#D6381D] hover:bg-[#B82C15] text-[#FFFDF9] py-2.5 text-xs font-mono-tabular uppercase tracking-wider font-semibold transition cursor-pointer"
+            disabled={saving}
+            className="w-full min-h-[44px] bg-[#D6381D] hover:bg-[#B82C15] disabled:opacity-60 text-[#FFFDF9] py-2.5 text-xs font-mono-tabular uppercase tracking-wider font-semibold transition cursor-pointer"
           >
-            {editingId !== null ? 'Update Event' : 'Create Event'}
+            {saving ? 'Saving...' : editingId !== null ? 'Update Event' : 'Create Event'}
           </button>
         </form>
 

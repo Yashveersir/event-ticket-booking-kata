@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Calendar, MapPin } from 'lucide-react';
 import { api } from '../api';
 import type { BookingItem } from '../types';
@@ -17,13 +18,18 @@ export function BookingsView({
   onRefresh,
   onNotify
 }: BookingsViewProps) {
+  const [cancellingId, setCancellingId] = useState<number | null>(null);
+
   async function handleCancel(bookingId: number) {
+    setCancellingId(bookingId);
     try {
       await api.cancelBooking(token, bookingId);
       onNotify('Booking cancelled and seats restored.');
       await onRefresh();
     } catch (err) {
       onNotify(err instanceof Error ? err.message : 'Unable to cancel booking', true);
+    } finally {
+      setCancellingId(null);
     }
   }
 
@@ -125,10 +131,11 @@ export function BookingsView({
                   {canCancel && (
                     <button
                       type="button"
+                      disabled={cancellingId === b.id}
                       onClick={() => handleCancel(b.id)}
-                      className="min-h-[40px] border border-[#9E2A2B] bg-transparent hover:bg-[#9E2A2B] hover:text-[#FFFDF9] text-[#9E2A2B] px-4 py-2 text-xs font-mono-tabular uppercase tracking-wider font-semibold transition cursor-pointer"
+                      className="min-h-[40px] border border-[#9E2A2B] bg-transparent hover:bg-[#9E2A2B] hover:text-[#FFFDF9] disabled:opacity-50 text-[#9E2A2B] px-4 py-2 text-xs font-mono-tabular uppercase tracking-wider font-semibold transition cursor-pointer"
                     >
-                      Cancel Booking
+                      {cancellingId === b.id ? 'Cancelling...' : 'Cancel Booking'}
                     </button>
                   )}
                 </div>

@@ -2,7 +2,7 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import type Database from 'better-sqlite3';
 import { initializeDatabase } from './db/database.js';
-import { errorHandler } from './errors.js';
+import { AppError, errorHandler } from './errors.js';
 import { authenticate } from './middleware/authMiddleware.js';
 import { SqliteBookingRepository } from './repositories/bookingRepository.js';
 import { SqliteEventRepository } from './repositories/eventRepository.js';
@@ -47,6 +47,10 @@ export function createApp(config: AppConfig): CreatedApp {
   app.use('/api/auth', createAuthRouter(authService));
   app.use('/api/events', requireAuth, createEventRouter(eventService, bookingService));
   app.use('/api/bookings', requireAuth, createBookingRouter(bookingService));
+
+  app.use('/api', (_req, _res, next) => {
+    next(new AppError(404, 'API endpoint not found'));
+  });
 
   app.use(errorHandler);
 

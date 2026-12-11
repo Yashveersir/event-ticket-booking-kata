@@ -151,5 +151,16 @@ describe('Auth API (/api/auth)', () => {
       expect(res.status).toBe(400);
       expect(res.body.error).toMatch(/json/i);
     });
+
+    it('rejects an empty Bearer token with 401 and returns JSON 404 for unknown API routes', async () => {
+      const emptyBearer = await request(app)
+        .get('/api/events')
+        .set('Authorization', 'Bearer   ');
+      expect(emptyBearer.status).toBe(401);
+
+      const notFound = await request(app).get('/api/does-not-exist');
+      expect(notFound.status).toBe(404);
+      expect(notFound.body.error).toMatch(/not found/i);
+    });
   });
 });
